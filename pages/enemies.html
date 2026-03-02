@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enemies — EXTRACTION LODE RUNNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .enemy-category {
+            margin: 3rem 0;
+        }
+        
+        .enemy-category h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .enemy-category h3::before {
+            content: '';
+            display: inline-block;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+        }
+        
+        .enemy-card {
+            background: var(--bg-medium);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .enemy-card:hover {
+            transform: translateX(10px);
+            border-left-color: var(--warning);
+        }
+        
+        .enemy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .enemy-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+        
+        .enemy-tier {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 3px;
+            background: var(--secondary);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .enemy-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .enemy-stat {
+            text-align: center;
+        }
+        
+        .enemy-stat .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--secondary);
+        }
+        
+        .enemy-stat .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        .enemy-abilities {
+            margin-top: 1rem;
+        }
+        
+        .enemy-abilities h4 {
+            font-size: 0.9rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .enemy-abilities ul {
+            margin-left: 1rem;
+        }
+        
+        .enemy-abilities li {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0.25rem 0;
+        }
+        
+        .boss-section {
+            background: linear-gradient(135deg, rgba(255, 61, 90, 0.1), var(--bg-medium));
+            border: 2px solid var(--secondary);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .boss-section h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .boss-section h3::before {
+            content: '👑';
+            font-size: 2rem;
+        }
+        
+        .boss-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .boss-card {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 2px solid var(--secondary);
+        }
+        
+        .boss-card .boss-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .boss-card .boss-tier {
+            text-align: center;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .boss-card .boss-stats {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .boss-card .boss-stats div {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .boss-card .boss-stats div:last-child {
+            border-bottom: none;
+        }
+        
+        .boss-card .boss-stats .stat-name {
+            color: var(--text-muted);
+        }
+        
+        .boss-card .boss-stats .stat-value {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+        
+        .boss-card .boss-mechanics {
+            margin-top: 1rem;
+        }
+        
+        .boss-card .boss-mechanics h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .boss-card .boss-mechanics ul {
+            margin-left: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .boss-card .boss-mechanics li {
+            margin: 0.25rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="scan-lines"></div>
+
+    <nav id="navbar">
+        <a href="../index.html" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">Overview</a></li>
+            <li><a href="world.html">World</a></li>
+            <li><a href="gameplay.html">Gameplay</a></li>
+            <li><a href="weapons.html">Weapons</a></li>
+            <li><a href="enemies.html" class="active">Enemies</a></li>
+            <li><a href="progression.html">Progression</a></li>
+            <li><a href="../index.html#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <h1>ENEMIES</h1>
+            <p class="tagline">Elite Special Forces, Alien Fauna, and Terrifying Bosses</p>
+        </div>
+    </section>
+
+    <section id="specops">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚔️ TASK FORCE PROMETHEUS</h2>
+                <p>Elite special forces deployed by Terra Prime</p>
+            </div>
+
+            <div class="enemy-category">
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Scout Class</span>
+                        <span class="enemy-tier">⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">80</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">SMG</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">2</div>
+                            <div class="label">Flashbangs</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Parkour Dash — Short-range burst of speed</li>
+                            <li>Motion Tracker — Reveals players within 30m</li>
+                            <li>Grappling Hook — Pulls toward players</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Patels perimeter</li>
+                            <li>Flanks enemies</li>
+                            <li>Flees when damaged >50%</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Scout Armor, SMG Ammo</li>
+                            <li>Motion Sensor Module</li>
+                            <li>Grappling Hook (5% drop chance)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Assault Class</span>
+                        <span class="enemy-tier">⭐⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">120</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">AR</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">1</div>
+                            <div class="label">Frag</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Suppressing Fire — Forces players to take cover</li>
+                            <li>Combat Stim — +30% damage for 8s</li>
+                            <li>Tactical Slide — Quick repositioning</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Standard patrol</li>
+                            <li>Advances under cover</li>
+                            <li>Uses grenades when near players</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Assault Armor Plates, Rifle Ammo</li>
+                            <li>Combat Stim, Frag Grenade</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Sniper Class</span>
+                        <span class="enemy-tier">⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">70</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">Rail Rifle</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">2</div>
+                            <div class="label">Smoke</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Thermal Vision — Always detects players</li>
+                            <li>Laser Sight — Auto-aims on targets</li>
+                            <li>Displacement Shot — Teleports 5m after firing</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Finds elevated positions</li>
+                            <li>Withdraws when approached < 15m</li>
+                            <li>Uses smoke to escape</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Sniper Scope, Thermal Optics (rare)</li>
+                            <li>Rail Rifle Ammo, Silencer</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Heavy Class</span>
+                        <span class="enemy-tier">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">250</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">Minigun</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">500</div>
+                            <div class="label">Shield HP</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Bulwark Shield — Blocks 500 damage</li>
+                            <li>Intimidating Roar — Slows nearby enemies</li>
+                            <li>Siege Mode — +50% damage for 10s</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Slow advance under fire</li>
+                            <li>Suppresses areas</li>
+                            <li>Guard key points</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Heavy Armor Plating, Minigun Ammo</li>
+                            <li>Shield Generator Core (rare)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Medic Class</span>
+                        <span class="enemy-tier">⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">100</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">PDW</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">2</div>
+                            <div class="label">Healing Grenades</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Combat Medic — Revives allies in 5s</li>
+                            <li>Nano-Heal — Heals 30 HP instantly</li>
+                            <li>Trauma Kit — Removes all status effects</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Stays behind assault units</li>
+                            <li>Prioritizes healing allies</li>
+                            <li>Flees when ally dies</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Medical Supplies, Nano-Heal Injectors</li>
+                            <li>Healing Grenade, Revive Defibrillator</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Engineer Class</span>
+                        <span class="enemy-tier">⭐⭐⭐</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">110</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">Shotgun</div>
+                            <div class="label">Primary</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">1</div>
+                            <div class="label">Turret</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Sentry Turret — 50 HP, 12 DPS</li>
+                            <li>Barrier Wall — 10s cover</li>
+                            <li>Drone Scan — Reveals nearby enemies</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>AI Behavior:</h4>
+                        <ul>
+                            <li>Creates defensive positions</li>
+                            <li>Sets up turrets strategically</li>
+                            <li>Uses EMP to disable enemies</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Turret Components, EMP Grenade (rare)</li>
+                            <li>Drone Parts, Blueprint: Portable Turret</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="fauna" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>👾 INDIGENOUS FAUNA</h2>
+                <p>Children of the Hearth — planet's immune system</p>
+            </div>
+
+            <div class="enemy-category">
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Crag Wolf ⭐⭐</span>
+                        <span class="enemy-tier">Pack Hunter</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">60</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">6</div>
+                            <div class="label">Pack Size</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Pounce Attack — 8m leap, knockdown</li>
+                            <li>Howl — Summons pack, alerts all wolves</li>
+                            <li>Crystalline Hide — 20% damage reduction</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Crystal Claws, Crag Hide</li>
+                            <li>Alpha Fang (rare)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Magma Turtle ⭐⭐⭐</span>
+                        <span class="enemy-tier">Territorial</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">180</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">400</div>
+                            <div class="label">Shell HP</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Charge — Destroys terrain</li>
+                            <li>Magma Vent — 30 fire damage in cone</li>
+                            <li>Shell Explosion — 40 dmg, 5m radius on death</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Obsidian Shell Fragments</li>
+                            <li>Magma Core (rare), Fire-Resistant Hide</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Burrow Worm ⭐⭐⭐⭐</span>
+                        <span class="enemy-tier">Ambush Predator</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">120</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">5</div>
+                            <div class="label">HP Regen/s</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Swallow — Grabs player, requires QTE escape</li>
+                            <li>Acid Spit — 20 dmg, melts armor</li>
+                            <li>Invisible when burrowed</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Worm Acid, Burrow Glands</li>
+                            <li>Worm Scales, Regenerative Enzyme (rare)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Shard Hawk ⭐⭐</span>
+                        <span class="enemy-tier">Flying</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">40</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">2</div>
+                            <div class="label">Flash Gland</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Dive Bomb — High damage from above</li>
+                            <li>Alert Call — Marks player 100m</li>
+                            <li>Flashbang Wings — 2s stun</li>
+                            <li>Mirror Reflection — 30% damage reflection</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Crystalline Feathers</li>
+                            <li>Flash Gland, Hawk Eye (rare)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Cave Wyvern ⭐⭐⭐⭐</span>
+                        <span class="enemy-tier">Flying Threat</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">200</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">3</div>
+                            <div class="label">Venom Stacks</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Sonic Screech — Disables audio for 5s</li>
+                            <li>Venom Breath — DoT, armor pierce</li>
+                            <li>Maintains height advantage</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Wyvern Venom</li>
+                            <li>Bio-Luminescent Sacs, Wing Membrane</li>
+                            <li>Wyvern Heart (rare)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="enemy-card">
+                    <div class="enemy-header">
+                        <span class="enemy-name">Hive Guardian ⭐⭐⭐⭐⭐</span>
+                        <span class="enemy-tier">Boss</span>
+                    </div>
+                    <div class="enemy-stats">
+                        <div class="enemy-stat">
+                            <div class="value">300</div>
+                            <div class="label">HP</div>
+                        </div>
+                        <div class="enemy-stat">
+                            <div class="value">10</div>
+                            <div class="label">HP Regen/s</div>
+                        </div>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Abilities:</h4>
+                        <ul>
+                            <li>Impale — 60 dmg, causes bleeding</li>
+                            <li>Acid Spray — 40 dmg in 5m cone</li>
+                            <li>Regeneration — Heals 10 HP/s near hive</li>
+                            <li>Carapace Shield — Frontal immunity</li>
+                        </ul>
+                    </div>
+                    <div class="enemy-abilities">
+                        <h4>Loot:</h4>
+                        <ul>
+                            <li>Guardian Carapace</li>
+                            <li>Acid Glands, Hive Pheromone</li>
+                            <li>Royal Jelly (legendary)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="boss-section">
+        <div class="container">
+            <h3>👑 BOSS FIGHTS</h3>
+            
+            <div class="boss-grid">
+                <div class="boss-card">
+                    <div class="boss-name">Operative Specter</div>
+                    <div class="boss-tier">⭐⭐⭐⭐⭐⭐</div>
+                    <div class="boss-stats">
+                        <div>
+                            <span class="stat-name">Location:</span>
+                            <span class="stat-value">Zone 3 Extraction</span>
+                        </div>
+                        <div>
+                            <span class="stat-name">Health:</span>
+                            <span class="stat-value">500 + 200 Shield</span>
+                        </div>
+                        <div>
+                            <span class="stat-name">Difficulty:</span>
+                            <span class="stat-value">Mid-Game</span>
+                        </div>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Unique Mechanics:</h4>
+                        <ul>
+                            <li>Phase Shift — Teleport every 20s, leaves decoy</li>
+                            <li>Thermal Vision — Always detects player</li>
+                            <li>Drone Swarm — 5 drones, 20 HP each</li>
+                            <li>Execute — Downed players killed in 10s</li>
+                            <li>Adaptive Armor — Damage resistance increases with hits</li>
+                        </ul>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Phases:</h4>
+                        <ul>
+                            <li>Phase 1 (>50%): Aggressive SMG + flashbangs, reinforcements every 30s</li>
+                            <li>Phase 2 (<50%): Defensive charge rifle + deployable turrets</li>
+                        </ul>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Rewards:</h4>
+                        <ul>
+                            <li>Specter's Stealth Cloak (legendary, 5% drop)</li>
+                            <li>Experimental Tech Cache</li>
+                            <li>Access Card (Zone 4)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="boss-card">
+                    <div class="boss-name">The Nexus Hive</div>
+                    <div class="boss-tier">⭐⭐⭐⭐⭐⭐⭐</div>
+                    <div class="boss-stats">
+                        <div>
+                            <span class="stat-name">Location:</span>
+                            <span class="stat-value">Zone 4 Deep Caverns</span>
+                        </div>
+                        <div>
+                            <span class="stat-name">Health:</span>
+                            <span class="stat-value">800 (3 nodes)</span>
+                        </div>
+                        <div>
+                            <span class="stat-name">Difficulty:</span>
+                            <span class="stat-value">Late-Game</span>
+                        </div>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Unique Mechanics:</h4>
+                        <ul>
+                            <li>Tri-Network — Damage all 3 nodes < 10% within 30s or regenerate</li>
+                            <li>Spawn Waves — Constant creature spawns</li>
+                            <li>Pheromone Cloud — Slow players, attract creatures</li>
+                            <li>Ground Collapse — Destroys terrain</li>
+                            <li>Absorption — Consumes nearby creatures to heal</li>
+                        </ul>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Strategy:</h4>
+                        <ul>
+                            <li>Split damage across nodes</li>
+                            <li>Manage spawn waves</li>
+                            <li>Coordinate timing</li>
+                        </ul>
+                    </div>
+                    <div class="boss-mechanics">
+                        <h4>Rewards:</h4>
+                        <ul>
+                            <li>Nexus Core (legendary)</li>
+                            <li>Hive Queen Egg</li>
+                            <li>Unique Crafted Items</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

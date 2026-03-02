@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World & Story — EXTRACTION LODE RUNNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="scan-lines"></div>
+
+    <nav id="navbar">
+        <a href="../index.html" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">Overview</a></li>
+            <li><a href="world.html" class="active">World</a></li>
+            <li><a href="gameplay.html">Gameplay</a></li>
+            <li><a href="weapons.html">Weapons</a></li>
+            <li><a href="enemies.html">Enemies</a></li>
+            <li><a href="progression.html">Progression</a></li>
+            <li><a href="../index.html#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <h1>WORLD & STORY</h1>
+            <p class="tagline">ICARUS-7 — A Mining Colony That Went Silent</p>
+        </div>
+    </section>
+
+    <section id="planet">
+        <div class="container">
+            <div class="section-header">
+                <h2>🌍 PLANET ICARUS-7</h2>
+                <p>Super-Earth in the Helios Binary System. Once a thriving colony of 12,000 souls.</p>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-block">
+                    <h3>📊 Classification</h3>
+                    <table class="data-table">
+                        <tr><td><strong>Type</strong></td><td>Super-Earth</td></tr>
+                        <tr><td><strong>Gravity</strong></td><td>1.4G</td></tr>
+                        <tr><td><strong>System</strong></td><td>Helios Binary, Outer Rim</td></tr>
+                        <tr><td><strong>Atmosphere</strong></td><td>Breathable (thin at altitude)</td></tr>
+                        <tr><td><strong>Day Length</strong></td><td>32 hours</td></tr>
+                        <tr><td><strong>Year Length</strong></td><td>428 days</td></tr>
+                    </table>
+                </div>
+
+                <div class="info-block">
+                    <h3>🌡️ Environment</h3>
+                    <div class="stat-bar">
+                        <div class="stat-label">Surface Composition</div>
+                        <div class="bar-group">
+                            <div class="bar" style="width: 68%"><span>Arid Wasteland 68%</span></div>
+                            <div class="bar secondary" style="width: 20%"><span>Toxic Marshlands 20%</span></div>
+                            <div class="bar accent" style="width: 12%"><span>Mountains 12%</span></div>
+                        </div>
+                    </div>
+                    <p class="mt-2">Temperature swings from <span class="danger">-15°C (night)</span> to <span class="danger">45°C (day)</span>. Acid rain is common.</p>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <h3>📜 HISTORY TIMELINE</h3>
+                <div class="timeline-item">
+                    <div class="timeline-date">2217</div>
+                    <div class="timeline-content">
+                        <h4>Discovery</h4>
+                        <p>ICARUS-7 discovered by corporate survey vessel. Unprecedented deposits of <span class="highlight">Cryolithium</span> (FTL component), <span class="highlight">Tungsten-X</span> (superconductor), <span class="highlight">Helium-3</span> (fusion fuel).</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2219-2234</div>
+                    <div class="timeline-content">
+                        <h4>The Golden Rush</h4>
+                        <p>Population peaks at <span class="highlight">12,000</span>. Massive orbital elevator "<span class="accent">The Tether</span>" constructed. Colony divided into sectors: Alpha (admin), Beta (residential), Gamma (industrial), Delta (mining).</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2231</div>
+                    <div class="timeline-content">
+                        <h4>First Contact</h4>
+                        <p>Survey team discovers indigenous life in deep cave systems. <span class="danger">CLASSIFIED.</span></p>
+                    </div>
+                </div>
+                <div class="timeline-item critical">
+                    <div class="timeline-date">2234</div>
+                    <div class="timeline-content">
+                        <h4>⚡ THE BLACKOUT</h4>
+                        <p>All communication with ICARUS-7 ceases. No distress signal. No warning. Just... <span class="danger">silence</span>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reveal-box">
+                <h3>🔓 THE TRUTH</h3>
+                <p>What really happened:</p>
+                <ol>
+                    <li><span class="highlight">Project ALCHEMIST</span> breached a sealed chamber 40km below surface</li>
+                    <li>They found <span class="accent">the Hearth</span> — an ancient alien terraforming engine</li>
+                    <li>The Hearth responded to human presence — interpreted them as <span class="danger">threat</span></li>
+                    <li>Activation triggered EM pulse, planetary defense systems, awakened fauna</li>
+                    <li>Terra Prime secretly dispatched <span class="danger">Task Force PROMETHEUS</span> — elite special forces</li>
+                    <li>Mission: <span class="danger">Contain, control, weaponize the Hearth. Eliminate witnesses.</span></li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section id="factions" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚔️ FACTIONS</h2>
+                <p>Four major powers. The player must navigate alliances, betrayals, and survival.</p>
+            </div>
+
+            <div class="faction-cards">
+                <div class="faction-card player">
+                    <div class="faction-icon">👥</div>
+                    <h3>THE STRANDED</h3>
+                    <p class="faction-type">Player Faction</p>
+                    <p class="faction-desc">Survivors of the Blackout — miners, engineers, scientists, civilians. Player emerges as leader.</p>
+                    
+                    <div class="faction-stats">
+                        <div class="stat">
+                            <span class="stat-value">~3,850</span>
+                            <span class="stat-label">Survivors</span>
+                        </div>
+                    </div>
+
+                    <div class="faction-groups">
+                        <h4>Sub-factions:</h4>
+                        <div class="group">
+                            <strong>Miners' Union (Blue Helmets)</strong> — 2,000 survivors<br>
+                            <em>"We dig. We survive. We go home."</em>
+                        </div>
+                        <div class="group">
+                            <strong>Corporate Security (The Badge)</strong> — 300 survivors<br>
+                            <em>Conflicted — loyal to mission, but mission abandoned them</em>
+                        </div>
+                        <div class="group">
+                            <strong>Research Team Omega (The Labcoats)</strong> — 50 survivors<br>
+                            <em>Secretive, desperate to fix what they broke</em>
+                        </div>
+                        <div class="group">
+                            <strong>Civilians (The Strays)</strong> — 1,500 survivors<br>
+                            <em>Fear, hope, anger</em>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faction-card enemy">
+                    <div class="faction-icon">⚔️</div>
+                    <h3>TASK FORCE PROMETHEUS</h3>
+                    <p class="faction-type">Enemy Faction</p>
+                    <p class="faction-desc">Elite special forces deployed by Terra Prime Colonial Administration.</p>
+                    
+                    <div class="faction-stats">
+                        <div class="stat">
+                            <span class="stat-value">~1,500</span>
+                            <span class="stat-label">Total Forces</span>
+                        </div>
+                    </div>
+
+                    <div class="faction-leader">
+                        <h4>Leader: Colonel Marcus Thorne</h4>
+                        <p>25 years special operations. Believes absolutely in mission. Pragmatic monster — terrifyingly sane.</p>
+                    </div>
+
+                    <div class="faction-composition">
+                        <h4>Force Composition:</h4>
+                        <ul>
+                            <li><strong>Prometheus Operators:</strong> ~500 elite troops (powered armor, advanced weapons)</li>
+                            <li><strong>Support Units:</strong> ~200 personnel</li>
+                            <li><strong>Mercenary Auxiliaries:</strong> ~800 hired muscle</li>
+                            <li><strong>Assets:</strong> Orbital drop capability, armored vehicles, attack drones, gunships</li>
+                        </ul>
+                    </div>
+
+                    <div class="faction-motivation">
+                        <h4>Motivation:</h4>
+                        <ol>
+                            <li>Survivors are <span class="danger">witnesses</span> to classified operation. "Loose ends."</li>
+                            <li>Survivors control mining infrastructure needed to reach the Hearth</li>
+                            <li>If evacuation succeeds, survivors will talk. <span class="danger">Can't allow.</span></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faction-card neutral">
+                    <div class="faction-icon">👾</div>
+                    <h3>CHILDREN OF THE HEARTH</h3>
+                    <p class="faction-type">Indigenous Life</p>
+                    <p class="faction-desc">ICARUS-7's indigenous life — biological machines, planet's "immune system."</p>
+                    
+                    <div class="faction-categories">
+                        <div class="category">
+                            <h5>MINIONS (Low Threat)</h5>
+                            <ul>
+                                <li><strong>Shredders</strong> — Pack hunters, large dog-sized</li>
+                                <li><strong>Burrowers</strong> — Tunnel underground, ambush</li>
+                                <li><strong>Spitters</strong> — Ranged attacks</li>
+                            </ul>
+                        </div>
+                        <div class="category">
+                            <h5>GUARDIANS (Medium Threat)</h5>
+                            <ul>
+                                <li><strong>Sentinels</strong> — Elephant-sized, heavily armored</li>
+                                <li><strong>Silencers</strong> — Human-sized, infiltrate bases</li>
+                                <li><strong>Architects</strong> — Modify terrain, build structures</li>
+                            </ul>
+                        </div>
+                        <div class="category">
+                            <h5>ORNITHOPTERS (Aerial)</h5>
+                            <ul>
+                                <li><strong>Skimmers</strong> — Aerial reconnaissance</li>
+                                <li><strong>Harpies</strong> — Attack installations</li>
+                            </ul>
+                        </div>
+                        <div class="category boss">
+                            <h5>ABOMINATIONS (Bosses)</h5>
+                            <ul>
+                                <li><strong>The Colossus</strong> — Building-sized</li>
+                                <li><strong>The Herald</strong> — Signals major assaults</li>
+                                <li><strong>The Seed</strong> — Converts technology to organic mass</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faction-card traders">
+                    <div class="faction-icon">💰</div>
+                    <h3>THE TRADERS</h3>
+                    <p class="faction-type">Neutral Faction</p>
+                    <p class="faction-desc">Independent operators who arrived after the Blackout, seeking profit.</p>
+                    
+                    <div class="faction-stats">
+                        <div class="stat">
+                            <span class="stat-value">~150</span>
+                            <span class="stat-label">People</span>
+                        </div>
+                    </div>
+
+                    <div class="faction-leader">
+                        <h4>Leader: "Merchant"</h4>
+                        <p>Real name unknown. Runs The Caravan — a mobile base (converted mining crawler).</p>
+                    </div>
+
+                    <div class="faction-services">
+                        <h4>Services:</h4>
+                        <ul>
+                            <li>Trading (resources, equipment, information)</li>
+                            <li>Transport (personnel/cargo movement)</li>
+                            <li>Mercenary (security, escorts, raids)</li>
+                            <li>Neutral Ground (meeting place)</li>
+                        </ul>
+                    </div>
+
+                    <div class="faction-secret">
+                        <h4>🤫 Secret Agenda:</h4>
+                        <p>Hired by unknown third party to retrieve tech from The Deeps. Support whoever's winning. May <span class="danger">betray player</span> OR become <span class="highlight">crucial ally</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

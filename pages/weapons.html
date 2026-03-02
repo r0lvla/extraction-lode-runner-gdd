@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weapons & Gadgets — EXTRACTION LODE RUNNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .weapon-category {
+            margin: 3rem 0;
+        }
+        
+        .weapon-category h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .weapon-category h3::before {
+            content: '';
+            display: inline-block;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+        }
+        
+        .weapons-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-medium);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .weapons-table thead {
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .weapons-table th {
+            padding: 1rem;
+            text-align: left;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .weapons-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .weapons-table tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .tier-starter { color: var(--text-muted); }
+        .tier-common { color: #fff; }
+        .tier-uncommon { color: #4ade80; }
+        .tier-rare { color: #60a5fa; }
+        .tier-epic { color: #c084fc; }
+        .tier-legendary { color: #fbbf24; font-weight: 700; }
+        
+        .gadgets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .gadget-card {
+            background: linear-gradient(135deg, var(--bg-medium), var(--bg-light));
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .gadget-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+        
+        .gadget-card h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .gadget-card .gadget-stats {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        
+        .core-gadget {
+            border-left: 4px solid var(--primary);
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), var(--bg-medium));
+        }
+        
+        .special-weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .special-weapon {
+            background: linear-gradient(135deg, var(--bg-medium), rgba(251, 191, 36, 0.1));
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .special-weapon h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: #fbbf24;
+            margin-bottom: 0.5rem;
+        }
+        
+        .special-weapon p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .throwables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .throwable {
+            background: var(--bg-medium);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.1);
+        }
+        
+        .throwable .name {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+        
+        .throwable .stats {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="scan-lines"></div>
+
+    <nav id="navbar">
+        <a href="../index.html" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">Overview</a></li>
+            <li><a href="world.html">World</a></li>
+            <li><a href="gameplay.html">Gameplay</a></li>
+            <li><a href="weapons.html" class="active">Weapons</a></li>
+            <li><a href="enemies.html">Enemies</a></li>
+            <li><a href="progression.html">Progression</a></li>
+            <li><a href="../index.html#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <h1>WEAPONS & GADGETS</h1>
+            <p class="tagline">From Pickaxes to Black Hole Launchers</p>
+        </div>
+    </section>
+
+    <section id="melee">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚔️ MELEE WEAPONS</h2>
+                <p>Close quarters combat tools</p>
+            </div>
+
+            <div class="weapon-category">
+                <table class="weapons-table">
+                    <thead>
+                        <tr>
+                            <th>Weapon</th>
+                            <th>Damage</th>
+                            <th>Speed</th>
+                            <th>Special</th>
+                            <th>Tier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>⛏️ Pickaxe</td>
+                            <td>35</td>
+                            <td>Slow</td>
+                            <td>+50% vs terrain, can dig</td>
+                            <td class="tier-starter">Starter</td>
+                        </tr>
+                        <tr>
+                            <td>🔪 Combat Knife</td>
+                            <td>25</td>
+                            <td>Fast</td>
+                            <td>+30% backstab, silent</td>
+                            <td class="tier-common">Common</td>
+                        </tr>
+                        <tr>
+                            <td>🔧 Crowbar</td>
+                            <td>40</td>
+                            <td>Slow</td>
+                            <td>+25% vs armored, pry doors</td>
+                            <td class="tier-uncommon">Uncommon</td>
+                        </tr>
+                        <tr>
+                            <td>⚡ Energy Blade</td>
+                            <td>55</td>
+                            <td>Medium</td>
+                            <td>Cuts through armor</td>
+                            <td class="tier-rare">Rare</td>
+                        </tr>
+                        <tr>
+                            <td>🌀 Quantum Cleaver</td>
+                            <td>70</td>
+                            <td>Slow</td>
+                            <td>Phase through walls</td>
+                            <td class="tier-legendary">Legendary</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="ranged" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>🔫 RANGED WEAPONS</h2>
+                <p>Primary and secondary firearms</p>
+            </div>
+
+            <div class="weapon-category">
+                <h3>🔫 PISTOLS (Sidearm Slot)</h3>
+                <table class="weapons-table">
+                    <thead>
+                        <tr>
+                            <th>Weapon</th>
+                            <th>Damage</th>
+                            <th>Mag</th>
+                            <th>Special</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Slug Pistol</td>
+                            <td>18</td>
+                            <td>8</td>
+                            <td class="tier-starter">Starter weapon</td>
+                        </tr>
+                        <tr>
+                            <td>Magnum</td>
+                            <td>35</td>
+                            <td>6</td>
+                            <td>High damage, slow fire rate</td>
+                        </tr>
+                        <tr>
+                            <td>Plasma Pistol</td>
+                            <td>22</td>
+                            <td>15</td>
+                            <td>Burst fire, energy damage</td>
+                        </tr>
+                        <tr>
+                            <td>Nanite Injector</td>
+                            <td>10</td>
+                            <td>30</td>
+                            <td>Full auto, DoT poison</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="weapon-category">
+                <h3>💥 RIFLES (Primary Slot)</h3>
+                <table class="weapons-table">
+                    <thead>
+                        <tr>
+                            <th>Weapon</th>
+                            <th>Damage</th>
+                            <th>Mag</th>
+                            <th>Special</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Carbine</td>
+                            <td>22</td>
+                            <td>20</td>
+                            <td>Full auto, balanced starter</td>
+                        </tr>
+                        <tr>
+                            <td>Pulse Rifle</td>
+                            <td>28</td>
+                            <td>30</td>
+                            <td>Energy, no bullet drop</td>
+                        </tr>
+                        <tr>
+                            <td>Shotgun</td>
+                            <td>15×8</td>
+                            <td>5</td>
+                            <td>Devastating close range</td>
+                        </tr>
+                        <tr>
+                            <td>DMR</td>
+                            <td>65</td>
+                            <td>10</td>
+                            <td>Semi-auto, 2× headshot</td>
+                        </tr>
+                        <tr>
+                            <td>Gatling Laser</td>
+                            <td>12</td>
+                            <td>100</td>
+                            <td>Spin-up minigun, fast fire</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="weapon-category">
+                <h3>💣 THROWABLES</h3>
+                <div class="throwables-grid">
+                    <div class="throwable">
+                        <div class="name">Frag Grenade</div>
+                        <div class="stats">100 dmg | 4m radius</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Sticky Bomb</div>
+                        <div class="stats">80 dmg | Attaches</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">EMP Blast</div>
+                        <div class="stats">3s stun | 5m radius</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Smoke Screen</div>
+                        <div class="stats">Vision block | 6m</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Flashbang</div>
+                        <div class="stats">2s blind | 4m</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Proximity Mine</div>
+                        <div class="stats">120 dmg | Placeable</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Cryo Grenade</div>
+                        <div class="stats">2s freeze | 3m</div>
+                    </div>
+                    <div class="throwable">
+                        <div class="name">Gravity Well</div>
+                        <div class="stats">Pull + damage | 5m</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gadgets">
+        <div class="container">
+            <div class="section-header">
+                <h2>🛠️ GADGETS</h2>
+                <p>Core tools that define your playstyle</p>
+            </div>
+
+            <div class="gadgets-grid">
+                <div class="gadget-card core-gadget">
+                    <h4>🔫 Shot (Weapon-Integrated)</h4>
+                    <p>Single shotgun blast attachment</p>
+                    <div class="gadget-stats">
+                        Cooldown: 15s | Damage: 60 (close)<br>
+                        Mobile: Double-tap weapon icon
+                    </div>
+                </div>
+                <div class="gadget-card core-gadget">
+                    <h4>💣 Mine (Deployable Trap)</h4>
+                    <p>Proximity explosive</p>
+                    <div class="gadget-stats">
+                        Arming: 2s | Trigger: 2.5m<br>
+                        Damage: 120 (lethal) | Counter: Crouch-walk
+                    </div>
+                </div>
+                <div class="gadget-card core-gadget">
+                    <h4>🪂 Parachute (Mobility)</h4>
+                    <p>Slow fall, prevent fall damage</p>
+                    <div class="gadget-stats">
+                        Auto when falling >5s OR manual<br>
+                        Speed: 50% horizontal, 20% fall
+                    </div>
+                </div>
+                <div class="gadget-card core-gadget">
+                    <h4>🦘 Jump Pack (Exoskeleton)</h4>
+                    <p>Vertical boost, 3 charges</p>
+                    <div class="gadget-stats">
+                        Height: 8m (single), 15m (double)<br>
+                        Recharge: 8s per charge
+                    </div>
+                </div>
+                <div class="gadget-card core-gadget">
+                    <h4>⬆️ Bounce Platform (Deployable)</h4>
+                    <p>Launches anyone who steps on it</p>
+                    <div class="gadget-stats">
+                        Height: 10m | Duration: 30s or 5 uses
+                    </div>
+                </div>
+                <div class="gadget-card core-gadget">
+                    <h4>➡️ Side Platform (Horizontal)</h4>
+                    <p>Horizontal boost pad</p>
+                    <div class="gadget-stats">
+                        Distance: 12m horizontal<br>
+                        Duration: 30s or 5 uses
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="color: var(--primary); margin: 3rem 0 1.5rem;">🎯 ADDITIONAL GADGETS</h3>
+            <div class="gadgets-grid">
+                <div class="gadget-card">
+                    <h4>🎯 Grapple Gun</h4>
+                    <p>Pull to surface</p>
+                    <div class="gadget-stats">Range: 20m</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>💨 Dash Boots</h4>
+                    <p>Horizontal dash</p>
+                    <div class="gadget-stats">Distance: 5m | 3 charges</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>⚡ Sprint Stim</h4>
+                    <p>Speed boost</p>
+                    <div class="gadget-stats">+50% speed for 5s</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>🌀 Teleport Beacon</h4>
+                    <p>Place, teleport back</p>
+                    <div class="gadget-stats">Within 30s</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>🛡️ Portable Cover</h4>
+                    <p>Energy shield</p>
+                    <div class="gadget-stats">15s or 200 HP</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>👻 Decoy Hologram</h4>
+                    <p>Moving fake player</p>
+                    <div class="gadget-stats">Duration: 8s</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>📡 Scrambler</h4>
+                    <p>Disable enemy HUD</p>
+                    <div class="gadget-stats">Duration: 10s</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>🔋 Shield Booster</h4>
+                    <p>Extra shield HP</p>
+                    <div class="gadget-stats">+50 shield for 20s</div>
+                </div>
+                <div class="gadget-card">
+                    <h4>🔇 Sound Dampener</h4>
+                    <p>Silent movement</p>
+                    <div class="gadget-stats">Duration: 10s</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="special" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>🌟 SPECIAL WEAPONS (Endgame)</h2>
+                <p>Legendary weapons with game-changing abilities</p>
+            </div>
+
+            <div class="special-weapons-grid">
+                <div class="special-weapon">
+                    <h4>🌑 Void Cannon</h4>
+                    <p>Black hole projectile</p>
+                    <span class="tier-legendary">Legendary</span>
+                </div>
+                <div class="special-weapon">
+                    <h4>⚡ Disintegrator</h4>
+                    <p>Continuous beam, turns loot to ash</p>
+                    <span class="tier-legendary">Legendary</span>
+                </div>
+                <div class="special-weapon">
+                    <h4>⏱️ Temporal Stasis</h4>
+                    <p>Freezes time in 5m sphere</p>
+                    <span class="tier-legendary">Legendary</span>
+                </div>
+                <div class="special-weapon">
+                    <h4>🌀 Singularity Launcher</h4>
+                    <p>Mini black hole</p>
+                    <span class="tier-legendary">Legendary</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

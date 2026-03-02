@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progression — EXTRACTION LODE RUNNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .hideout-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .hideout-card {
+            background: var(--bg-medium);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .hideout-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .hideout-card h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .hideout-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .hideout-card li {
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hideout-card li:last-child {
+            border-bottom: none;
+        }
+
+        .upgrade-tiers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .upgrade-tier {
+            padding: 0.5rem 1rem;
+            background: var(--bg-light);
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .upgrade-tier.1 { color: var(--text-muted); }
+        .upgrade-tier.2 { color: var(--primary); }
+        .upgrade-tier.3 { color: var(--accent); }
+        .upgrade-tier.4 { color: var(--warning); }
+        .upgrade-tier.5 { color: var(--secondary); }
+
+        .traders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .trader-card {
+            background: var(--bg-light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-top: 3px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .trader-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .trader-card h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .trader-card .country {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .trader-card .personality {
+            font-style: italic;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        .trader-card .specialty {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .trader-card .loyalty-levels {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .trader-card .loyalty-levels h5 {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .trader-card .loyalty-levels ul {
+            list-style: none;
+            padding: 0;
+            font-size: 0.8rem;
+        }
+
+        .trader-card .signature {
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+
+        .trader-card .signature h5 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .trader-card .signature .item {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .crafting-category {
+            background: var(--bg-medium);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .crafting-category h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .crafting-category table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .crafting-category td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .crafting-category td:first-child {
+            color: var(--text-muted);
+            width: 40%;
+        }
+
+        .crafting-category td:last-child {
+            font-weight: 500;
+        }
+
+        .economy-tiers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .economy-tier {
+            background: var(--bg-medium);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .economy-tier:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .economy-tier .tier-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .economy-tier .tier-name.starter { color: var(--text-muted); }
+        .economy-tier .tier-name.common { color: #fff; }
+        .economy-tier .tier-name.uncommon { color: #4ade80; }
+        .economy-tier .tier-name.rare { color: #60a5fa; }
+        .economy-tier .tier-name.epic { color: #c084fc; }
+        .economy-tier .tier-name.legendary { color: #fbbf24; }
+        .economy-tier .tier-name.mythic { color: #f87171; }
+
+        .economy-tier .tier-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .progression-stages {
+            display: grid;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .progression-stage {
+            background: var(--bg-medium);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .progression-stage:hover {
+            transform: translateX(10px);
+            border-left-color: var(--accent);
+        }
+
+        .progression-stage .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progression-stage .stage-header .stage-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .progression-stage .stage-header .stage-hours {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .progression-stage ul {
+            margin-left: 1.5rem;
+        }
+
+        .progression-stage li {
+            margin: 0.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .unlock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .unlock-card {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .unlock-card h5 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .unlock-card ul {
+            list-style: none;
+            padding: 0;
+            font-size: 0.8rem;
+        }
+
+        .unlock-card li {
+            padding: 0.25rem 0;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="scan-lines"></div>
+
+    <nav id="navbar">
+        <a href="../index.html" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">Overview</a></li>
+            <li><a href="world.html">World</a></li>
+            <li><a href="gameplay.html">Gameplay</a></li>
+            <li><a href="weapons.html">Weapons</a></li>
+            <li><a href="enemies.html">Enemies</a></li>
+            <li><a href="progression.html" class="active">Progression</a></li>
+            <li><a href="../index.html#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <h1>PROGRESSION</h1>
+            <p class="tagline">50-80 Hours to Max Level</p>
+        </div>
+    </section>
+
+    <section id="hideout">
+        <div class="container">
+            <div class="section-header">
+                <h2>🏠 HIDEOUT</h2>
+                <p>Your base of operations</p>
+            </div>
+
+            <div class="hideout-grid">
+                <div class="hideout-card">
+                    <h4>📦 STORAGE MODULES</h4>
+                    <ul>
+                        <li>Stash Expansion (10×8 → 20×16)</li>
+                        <li>Ammo Box (unlimited ammo storage)</li>
+                        <li>Weapon Rack (display + quick swap)</li>
+                        <li>Secure Safe (high-value items, insurance)</li>
+                    </ul>
+                </div>
+
+                <div class="hideout-card">
+                    <h4>⚙️ PRODUCTION MODULES</h4>
+                    <ul>
+                        <li>Workbench (craft weapons, mods)</li>
+                        <li>Medbay (craft meds, auto-heal)</li>
+                        <li>Hydroponics (grow food, ingredients)</li>
+                        <li>Refinery (process raw materials)</li>
+                        <li>Armory (craft ammo, grenades)</li>
+                    </ul>
+                </div>
+
+                <div class="hideout-card">
+                    <h4>🏋️ TRAINING MODULES</h4>
+                    <ul>
+                        <li>Firing Range (+weapon XP gain)</li>
+                        <li>Gym (passive stamina bonus)</li>
+                        <li>Dojo (melee damage bonus)</li>
+                        <li>Simulator (practice raids, no risk)</li>
+                    </ul>
+                </div>
+
+                <div class="hideout-card">
+                    <h4>🌟 SPECIAL MODULES</h4>
+                    <ul>
+                        <li>Radio Tower (trader communication, intel)</li>
+                        <li>Trading Post (better prices, rare stock)</li>
+                        <li>Garage (vehicle storage, maintenance)</li>
+                        <li>Evacuation Prep (endgame, unlocks finale)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-medium); border-radius: 10px; padding: 1.5rem; margin-top: 2rem;">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">Upgrade Costs Formula</h4>
+                <div style="font-family: 'Share Tech Mono', monospace; color: var(--text-muted);">
+                    Tier 1 → Tier 2: 500 credits + 10 common materials<br>
+                    Tier 2 → Tier 3: 2,000 credits + 10 uncommon materials<br>
+                    Tier 3 → Tier 4: 8,000 credits + 10 rare materials<br>
+                    Tier 4 → Tier 5: 32,000 credits + 10 epic materials<br><br>
+                    Formula: Base × 4^(tier-1)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="traders" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>🤝 TRADERS</h2>
+                <p>4 unique traders with loyalty levels</p>
+            </div>
+
+            <div class="traders-grid">
+                <div class="trader-card">
+                    <h4>🔫 Viktor 🇵🇱</h4>
+                    <p class="country">Gruff Polish mechanic, ex-military</p>
+                    <p class="personality">"We don't ask questions. We just make the gun work."</p>
+                    <p class="specialty">Weapons, ammo, mods</p>
+
+                    <div class="loyalty-levels">
+                        <h5>Loyalty Levels:</h5>
+                        <ul>
+                            <li>Level 1: Basic weapons, standard ammo</li>
+                            <li>Level 2: Weapon mods, uncommon weapons</li>
+                            <li>Level 3: Rare weapons, custom modifications</li>
+                            <li>Level 4: Epic weapons, exclusive mods</li>
+                            <li>Level 5: Legendary items, "Viktor's Custom"</li>
+                        </ul>
+                    </div>
+
+                    <div class="signature">
+                        <h5>Signature Item:</h5>
+                        <p class="item">"Viktor's Hammer" — Custom assault rifle</p>
+                        <p class="item">+25% reliability, -10% recoil</p>
+                    </div>
+                </div>
+
+                <div class="trader-card">
+                    <h4>💊 Dr. Voss 🇩🇪</h4>
+                    <p class="country">Clinical German medic, cold but competent</p>
+                    <p class="personality">"The body is a machine. Fix it. Or replace it."</p>
+                    <p class="specialty">Medical supplies, stimulants, augmentations</p>
+
+                    <div class="loyalty-levels">
+                        <h5>Loyalty Levels:</h5>
+                        <ul>
+                            <li>Level 1: Bandages, basic medkits</li>
+                            <li>Level 2: Advanced meds, stimulants</li>
+                            <li>Level 3: Augmentation kits, rare meds</li>
+                            <li>Level 4: Experimental treatments, genetic mods</li>
+                            <li>Level 5: "Voss Formula" — permanent stat boosts</li>
+                        </ul>
+                    </div>
+
+                    <div class="signature">
+                        <h5>Signature Item:</h5>
+                        <p class="item">"Voss's Regen Cocktail"</p>
+                        <p class="item">+2 HP/sec permanent regen (1 use)</p>
+                    </div>
+                </div>
+
+                <div class="trader-card">
+                    <h4>🎭 Snake Chen</h4>
+                    <p class="country">Paranoid information broker</p>
+                    <p class="personality">"They're all watching. You too."</p>
+                    <p class="specialty">Intel, keys, maps, rare loot</p>
+
+                    <div class="loyalty-levels">
+                        <h5>Loyalty Levels:</h5>
+                        <ul>
+                            <li>Level 1: Basic maps, extraction points</li>
+                            <li>Level 2: Enemy patrol routes, loot spawns</li>
+                            <li>Level 3: Secret stashes, hidden extraction</li>
+                            <li>Level 4: Boss locations, rare spawn intel</li>
+                            <li>Level 5: "Snake's Network" — real-time tracking</li>
+                        </ul>
+                    </div>
+
+                    <div class="signature">
+                        <h5>Signature Item:</h5>
+                        <p class="item">"Snake's Key"</p>
+                        <p class="item">Opens any locked door (1 use)</p>
+                    </div>
+                </div>
+
+                <div class="trader-card">
+                    <h4>🍛 Mama Duchamp 🍛</h4>
+                    <p class="country">Warm Creole barter queen</p>
+                    <p class="personality">"Food first. Questions later. Every body needs to eat."</p>
+                    <p class="specialty">Food, water, barter items, crafting materials</p>
+
+                    <div class="loyalty-levels">
+                        <h5>Loyalty Levels:</h5>
+                        <ul>
+                            <li>Level 1: Basic food, water, common materials</li>
+                            <li>Level 2: Quality food, uncommon materials</li>
+                            <li>Level 3: Gourmet food (better buffs), rare materials</li>
+                            <li>Level 4: Exotic ingredients, epic materials</li>
+                            <li>Level 5: "Mama's Special" — permanent carry +5kg</li>
+                        </ul>
+                    </div>
+
+                    <div class="signature">
+                        <h5>Signature Item:</h5>
+                        <p class="item">"Mama's Gumbo"</p>
+                        <p class="item">+50% stamina regen for entire raid</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="crafting">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚒️ CRAFTING</h2>
+                <p>Create weapons, mods, meds, and more</p>
+            </div>
+
+            <div class="crafting-category">
+                <table>
+                    <tbody>
+                        <tr>
+                            <td><strong>Consumables</strong></td>
+                            <td>Bandages, Medkits, Stims, Food</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ammo</strong></td>
+                            <td>Standard, Specialty, Energy Cells</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Weapon Mods</strong></td>
+                            <td>Scopes, Suppressors, Mags, Lasers</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gadgets</strong></td>
+                            <td>Grenades, Mines, Utility Items</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Base Upgrades</strong></td>
+                            <td>Module components, Generators, Defense</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="background: var(--bg-medium); border-radius: 10px; padding: 1.5rem;">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">Crafting Queue</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li><strong>Tier 1:</strong> 1 craft slot</li>
+                    <li><strong>Tier 2:</strong> 2 craft slots</li>
+                    <li><strong>Tier 3:</strong> 3 craft slots</li>
+                    <li><strong>Time:</strong> 2-20 minutes per item</li>
+                    <li><strong>Offline Progress:</strong> Crafting continues while away</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="economy" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>💰 ECONOMY</h2>
+                <p>Credits, barter, and loot tiers</p>
+            </div>
+
+            <div class="economy-tiers">
+                <div class="economy-tier">
+                    <div class="tier-name starter">Trash</div>
+                    <div class="tier-desc">Vendor fodder, 1-10¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name common">Common</div>
+                    <div class="tier-desc">Basic items, 10-100¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name uncommon">Uncommon</div>
+                    <div class="tier-desc">Useful items, 100-500¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name rare">Rare</div>
+                    <div class="tier-desc">Valuable items, 500-2,000¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name epic">Epic</div>
+                    <div class="tier-desc">High-tier items, 2,000-10,000¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name legendary">Legendary</div>
+                    <div class="tier-desc">Best items, 10,000-50,000¢</div>
+                </div>
+                <div class="economy-tier">
+                    <div class="tier-name mythic">Mythic</div>
+                    <div class="tier-desc">Unique items, priceless</div>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-light); border-radius: 10px; padding: 1.5rem; margin-top: 2rem;">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">Currency</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li><strong>Credits (¢):</strong> Earned from selling loot, completing quests, trader missions. Used for buying items, base upgrades, services.</li>
+                    <li><strong>Barter Items:</strong> Trader-specific items. Higher trade value than credits. Required for high-tier purchases.</li>
+                </ul>
+            </div>
+
+            <div style="background: var(--bg-light); border-radius: 10px; padding: 1.5rem; margin-top: 2rem;">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">Player Trading</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li><strong>At Launch:</strong> No player trading (single-player focused)</li>
+                    <li><strong>Level 20 Unlock:</strong> "Flea Market" — player-to-player trading</li>
+                    <li><strong>Limits:</strong> Cannot trade quest items, legendary+ items bound</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="stages">
+        <div class="container">
+            <div class="section-header">
+                <h2>📈 PROGRESSION STAGES</h2>
+                <p>Hours, unlocks, and content availability</p>
+            </div>
+
+            <div class="progression-stages">
+                <div class="progression-stage">
+                    <div class="stage-header">
+                        <span class="stage-name">Early Game</span>
+                        <span class="stage-hours">Levels 1-10, Hours 0-10</span>
+                    </div>
+                    <ul>
+                        <li>Tutorial missions</li>
+                        <li>First extractions</li>
+                        <li>Contact all traders</li>
+                        <li>Basic base setup</li>
+                        <li>Learn core mechanics</li>
+                    </ul>
+                </div>
+
+                <div class="progression-stage">
+                    <div class="stage-header">
+                        <span class="stage-name">Mid Game</span>
+                        <span class="stage-hours">Levels 11-20, Hours 10-30</span>
+                    </div>
+                    <ul>
+                        <li>Zone 2-3 access</li>
+                        <li>Trader loyalty grinding</li>
+                        <li>Hideout building</li>
+                        <li>Side quests</li>
+                        <li>First boss encounter</li>
+                    </ul>
+                </div>
+
+                <div class="progression-stage">
+                    <div class="stage-header">
+                        <span class="stage-name">Late Game</span>
+                        <span class="stage-hours">Levels 21-30, Hours 30-50</span>
+                    </div>
+                    <ul>
+                        <li>Zone 4 access</li>
+                        <li>Boss fights</li>
+                        <li>Max trader loyalty</li>
+                        <li>Complete base</li>
+                        <li>High-tier raids</li>
+                    </ul>
+                </div>
+
+                <div class="progression-stage">
+                    <div class="stage-header">
+                        <span class="stage-name">Endgame</span>
+                        <span class="stage-hours">Level 30+, Hours 50+</span>
+                    </div>
+                    <ul>
+                        <li>Evacuation mission</li>
+                        <li>Final boss</li>
+                        <li>Multiple endings</li>
+                        <li>Prestige/NG+ option</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="unlocks" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>🔓 UNLOCKS</h2>
+                <p>What you can unlock by level</p>
+            </div>
+
+            <div class="unlock-grid">
+                <div class="unlock-card">
+                    <h5>WEAPON CATEGORIES</h5>
+                    <ul>
+                        <li>Pistols (Level 1)</li>
+                        <li>SMGs (Level 3)</li>
+                        <li>Shotguns (Level 5)</li>
+                        <li>Assault Rifles (Level 8)</li>
+                        <li>DMRs (Level 12)</li>
+                        <li>Heavy Weapons (Level 18)</li>
+                        <li>Special Weapons (Level 25)</li>
+                    </ul>
+                </div>
+
+                <div class="unlock-card">
+                    <h5>GADGETS</h5>
+                    <ul>
+                        <li>Basic gadgets (Level 1-10)</li>
+                        <li>Advanced gadgets (Level 11-20)</li>
+                        <li>Special gadgets (Level 21-30)</li>
+                    </ul>
+                </div>
+
+                <div class="unlock-card">
+                    <h5>ZONES</h5>
+                    <ul>
+                        <li>Zone 1: Starting area (Level 1+)</li>
+                        <li>Zone 2: Medium difficulty (Level 8+)</li>
+                        <li>Zone 3: High difficulty (Level 15+)</li>
+                        <li>Zone 4: Extreme difficulty (Level 22+)</li>
+                        <li>Zone 5: Endgame (Level 28+)</li>
+                    </ul>
+                </div>
+
+                <div class="unlock-card">
+                    <h5>SKILL TREES</h5>
+                    <ul>
+                        <li>Combat: Damage, accuracy, reload</li>
+                        <li>Survival: Health, stamina, resistance</li>
+                        <li>Technical: Crafting speed, resource yield</li>
+                        <li>Social: Trader prices, quest rewards</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gameplay — EXTRACTION LODE RUNNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .loop-diagram {
+            background: var(--bg-medium);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+        
+        .loop-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--bg-light), var(--bg-medium));
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            margin: 0.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        
+        .loop-step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        .loop-arrow {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 2rem;
+            margin: 0 0.5rem;
+            animation: arrowPulse 1.5s infinite;
+        }
+        
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, var(--bg-medium), var(--bg-light));
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+        
+        .session-stat {
+            background: var(--bg-medium);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .session-stat .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+        }
+        
+        .session-stat .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        
+        .body-diagram {
+            background: var(--bg-medium);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .body-part {
+            display: inline-block;
+            margin: 1rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-light);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            min-width: 150px;
+        }
+        
+        .body-part.critical {
+            border-color: var(--secondary);
+            background: rgba(255, 61, 90, 0.1);
+        }
+        
+        .body-part .name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .body-part.critical .name {
+            color: var(--secondary);
+        }
+        
+        .body-part .hp {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .body-part .effect {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        
+        .status-effects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .status-effect {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 3px solid var(--secondary);
+        }
+        
+        .status-effect .effect-name {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-effect .effect-detail {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .weight-tiers {
+            margin: 2rem 0;
+        }
+        
+        .weight-tier {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-medium);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .weight-tier .tier-range {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-width: 100px;
+        }
+        
+        .weight-tier .tier-bar {
+            flex: 1;
+            height: 20px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .weight-tier .tier-fill {
+            height: 100%;
+            transition: width 1s ease;
+        }
+        
+        .weight-tier.green .tier-range,
+        .weight-tier.green .tier-fill { color: var(--primary); background: var(--primary); }
+        .weight-tier.yellow .tier-range,
+        .weight-tier.yellow .tier-fill { color: var(--warning); background: var(--warning); }
+        .weight-tier.orange .tier-range,
+        .weight-tier.orange .tier-fill { color: #ff8c00; background: #ff8c00; }
+        .weight-tier.red .tier-range,
+        .weight-tier.red .tier-fill { color: var(--secondary); background: var(--secondary); }
+        
+        .weight-tier .tier-desc {
+            min-width: 200px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    <div class="scan-lines"></div>
+
+    <nav id="navbar">
+        <a href="../index.html" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html">Overview</a></li>
+            <li><a href="world.html">World</a></li>
+            <li><a href="gameplay.html" class="active">Gameplay</a></li>
+            <li><a href="weapons.html">Weapons</a></li>
+            <li><a href="enemies.html">Enemies</a></li>
+            <li><a href="progression.html">Progression</a></li>
+            <li><a href="../index.html#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <h1>CORE GAMEPLAY</h1>
+            <p class="tagline">Hardcore Extraction Shooter × Voxel Platformer</p>
+        </div>
+    </section>
+
+    <section id="core-loop">
+        <div class="container">
+            <div class="section-header">
+                <h2>🔄 THE EXTRACTION LOOP</h2>
+                <p>The core cycle that drives every session</p>
+            </div>
+
+            <div class="loop-diagram">
+                <div class="loop-step">🏠<br>HIDEOUT</div>
+                <span class="loop-arrow">→</span>
+                <div class="loop-step">🎯<br>DEPLOY</div>
+                <span class="loop-arrow">→</span>
+                <div class="loop-step">⛏️<br>RAID</div>
+                <span class="loop-arrow">→</span>
+                <div class="loop-step">🚪<br>EXTRACT</div>
+                <span class="loop-arrow">→</span>
+                <div class="loop-step">📦<br>KEEP<br>LOOT</div>
+                <br><br>
+                <span class="loop-arrow" style="font-size: 3rem;">↻</span>
+                <p style="margin-top: 1rem; color: var(--text-muted);">DEATH = <span class="danger">LOSE EVERYTHING</span></p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>EXTRACTION LOOP</h3>
+                    <p>Hideout → Raid → Extract → Progress. Death = lose everything brought + found.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⛏️</div>
+                    <h3>VOXEL DESTRUCTION</h3>
+                    <p>Everything breaks. Dig tunnels, destroy cover, collapse structures. Physics-enabled debris.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💊</div>
+                    <h3>BODY DAMAGE</h3>
+                    <p>Simplified Tarkov system. Head, torso, arms, legs — each can be damaged, broken, healed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <h3>WEIGHT SYSTEM</h3>
+                    <p>0-70%: Normal. 70-100%: Penalties. 100%+: Over-encumbered, no sprint.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <h3>HIDEOUT PROGRESSION</h3>
+                    <p>Build modules: storage, production, training, special. Upgrade from ruin to fortress.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3>TRADERS</h3>
+                    <p>4 unique traders with loyalty levels. Better prices, exclusive items, signature gear.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="session" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>⏱️ SESSION STRUCTURE</h2>
+                <p>Mobile-friendly, hardcore mechanics</p>
+            </div>
+
+            <div class="session-stats">
+                <div class="session-stat">
+                    <span class="value">5-15</span>
+                    <span class="label">Minutes per Raid</span>
+                </div>
+                <div class="session-stat">
+                    <span class="value">40-60%</span>
+                    <span class="label">Extraction Rate</span>
+                </div>
+                <div class="session-stat">
+                    <span class="value">100%</span>
+                    <span class="label">Loot Lost on Death</span>
+                </div>
+                <div class="session-stat">
+                    <span class="value">∞</span>
+                    <span class="label">Progression Persists</span>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Element</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="highlight">Raid Length</span></td>
+                        <td>5-15 minutes (mobile-friendly)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight">Extraction Success</span></td>
+                        <td>40-60% (varies by skill and loadout)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight">Death Penalty</span></td>
+                        <td>Lose ALL items (brought + found) <span class="danger">⚠️ HARDCORE</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight">Progression</span></td>
+                        <td>Persists between raids (XP, trader loyalty, hideout)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="highlight">Offline Progress</span></td>
+                        <td>Crafting continues while away</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="damage">
+        <div class="container">
+            <div class="section-header">
+                <h2>💊 BODY DAMAGE SYSTEM</h2>
+                <p>Simplified Tarkov mechanics for mobile</p>
+            </div>
+
+            <div class="body-diagram">
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">TOTAL HEALTH: <span class="highlight" style="font-size: 1.5rem;">440 HP</span></p>
+                
+                <div class="body-part critical">
+                    <span class="name">HEAD</span>
+                    <span class="hp">35 HP</span>
+                    <span class="effect">Insta-kill if 0</span>
+                </div>
+                <br>
+                <div class="body-part">
+                    <span class="name">TORSO</span>
+                    <span class="hp">150 HP</span>
+                    <span class="effect">Death if 0</span>
+                </div>
+                <br>
+                <div class="body-part">
+                    <span class="name">LEFT ARM</span>
+                    <span class="hp">60 HP</span>
+                    <span class="effect">Cannot aim, -50% melee</span>
+                </div>
+                <div class="body-part">
+                    <span class="name">RIGHT ARM</span>
+                    <span class="hp">60 HP</span>
+                    <span class="effect">Cannot aim, -50% melee</span>
+                </div>
+                <br>
+                <div class="body-part">
+                    <span class="name">LEFT LEG</span>
+                    <span class="hp">85 HP</span>
+                    <span class="effect">Movement -50%, no sprint</span>
+                </div>
+                <div class="body-part">
+                    <span class="name">RIGHT LEG</span>
+                    <span class="hp">85 HP</span>
+                    <span class="effect">Movement -50%, no sprint</span>
+                </div>
+            </div>
+
+            <h3 style="color: var(--primary); margin: 2rem 0 1rem;">⚠️ STATUS EFFECTS</h3>
+            <div class="status-effects">
+                <div class="status-effect">
+                    <div class="effect-name">🩸 Bleeding</div>
+                    <div class="effect-detail">Cause: Bullets, blades<br>Symptom: -3 HP/s<br>Cure: Bandage (3s)</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">🩸 Heavy Bleeding</div>
+                    <div class="effect-detail">Cause: Large caliber<br>Symptom: -8 HP/s<br>Cure: Bandage + Medkit</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">🦴 Broken Arm</div>
+                    <div class="effect-detail">Cause: Arm HP to 0<br>Symptom: Aim sway, -50% speed<br>Cure: Splint (5s)</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">🦴 Broken Leg</div>
+                    <div class="effect-detail">Cause: Leg HP to 0<br>Symptom: -50% move, no jump<br>Cure: Splint (5s)</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">☠️ Poisoned</div>
+                    <div class="effect-detail">Cause: Alien weapons<br>Symptom: -2 HP/s for 30s<br>Cure: Antidote</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">❄️ Frozen</div>
+                    <div class="effect-detail">Cause: Cryo weapons<br>Symptom: Cannot move, 2s<br>Cure: Wait/teammate</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">💥 Concussed</div>
+                    <div class="effect-detail">Cause: Explosions<br>Symptom: Blurred vision, 3s<br>Cure: Wait</div>
+                </div>
+                <div class="status-effect">
+                    <div class="effect-name">🔥 Burning</div>
+                    <div class="effect-detail">Cause: Fire damage<br>Symptom: -5 HP/s, 4s<br>Cure: Roll (crouch 3x)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="weight" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>⚖️ WEIGHT SYSTEM</h2>
+                <p>Choose between loot and mobility</p>
+            </div>
+
+            <div class="weight-tiers">
+                <div class="weight-tier green">
+                    <div class="tier-range">0-70%</div>
+                    <div class="tier-bar"><div class="tier-fill" style="width: 70%"></div></div>
+                    <div class="tier-desc">✅ Normal movement</div>
+                </div>
+                <div class="weight-tier yellow">
+                    <div class="tier-range">70-85%</div>
+                    <div class="tier-bar"><div class="tier-fill" style="width: 85%"></div></div>
+                    <div class="tier-desc">⚠️ Slight penalty</div>
+                </div>
+                <div class="weight-tier orange">
+                    <div class="tier-range">85-100%</div>
+                    <div class="tier-bar"><div class="tier-fill" style="width: 100%"></div></div>
+                    <div class="tier-desc">🔶 Heavy penalty</div>
+                </div>
+                <div class="weight-tier red">
+                    <div class="tier-range">100%+</div>
+                    <div class="tier-bar"><div class="tier-fill" style="width: 100%"></div></div>
+                    <div class="tier-desc">🚫 Over-encumbered — no sprint</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-block">
+                    <h3>🎒 Inventory System</h3>
+                    <p><strong>Stash:</strong> 10×8 (80 cells) — expandable via base upgrades</p>
+                    <p><strong>Backpack:</strong> Varies by item (6×4 to 10×6)</p>
+                    <p><strong>Hybrid System:</strong> Grid-based + Weight limits</p>
+                </div>
+                <div class="info-block">
+                    <h3>👕 Equipment Slots</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li>🪖 Head (helmet, hats)</li>
+                        <li>😷 Face (gas mask, NVG)</li>
+                        <li>🎧 Ears (headset, comms)</li>
+                        <li>🦺 Vest (armor, tactical)</li>
+                        <li>🔫 Weapon 1 (primary)</li>
+                        <li>🔫 Weapon 2 (secondary)</li>
+                        <li>🎒 Backpack (storage)</li>
+                        <li>👕 Belt (utility, pouches)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

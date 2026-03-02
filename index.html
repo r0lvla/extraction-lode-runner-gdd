@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXTRACTION LODE RUNNER — Game Design Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ff88;
+            --primary-dark: #00cc6a;
+            --secondary: #ff3d5a;
+            --accent: #00d4ff;
+            --bg-dark: #0a0e17;
+            --bg-medium: #141b29;
+            --bg-light: #1f2937;
+            --text: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Particle Background */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        /* Scan Lines Effect */
+        .scan-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            opacity: 0.3;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(10, 14, 23, 0.98);
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+            50% { opacity: 0.5; transform: translateY(-50%) scale(0.8); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .mobile-menu span {
+            width: 25px;
+            height: 2px;
+            background: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(255, 61, 90, 0.1) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+            98% { transform: translate(2px, 2px); }
+        }
+
+        .hero .tagline {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+        }
+
+        .hero .formula {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero .formula::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 136, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Sections */
+        section {
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, var(--bg-medium), var(--bg-light));
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            margin-top: 3rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--bg-light);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: var(--bg-medium);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table thead {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .data-table th {
+            padding: 1rem;
+            text-align: left;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .data-table tr:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, var(--bg-medium), var(--bg-light));
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            border-color: rgba(0, 255, 136, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .info-card h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .difficulty {
+            color: var(--secondary);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-medium);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.1);
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: var(--bg-light);
+            border-radius: 10px;
+            height: 8px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Downloads Section */
+        .downloads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .download-card {
+            background: linear-gradient(135deg, var(--bg-medium), var(--bg-light));
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .download-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .download-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .download-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .download-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .download-card .file-size {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        /* Password Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-medium);
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            padding: 3rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-dark);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 5px;
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .error-message {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-dark);
+            border-top: 1px solid rgba(0, 255, 136, 0.1);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer .version {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--bg-dark);
+                flex-direction: column;
+                padding: 2rem;
+                gap: 1rem;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero .formula {
+                font-size: 0.85rem;
+                padding: 1.5rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+
+        /* Utility Classes */
+        .highlight {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .accent {
+            color: var(--accent);
+        }
+
+        .danger {
+            color: var(--secondary);
+        }
+
+        .muted {
+            color: var(--text-muted);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 4rem; }
+        .mb-4 { margin-bottom: 4rem; }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.1;
+            animation: blobMove 20s infinite;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -200px;
+            left: -200px;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            bottom: -150px;
+            right: -150px;
+            animation-delay: -10s;
+        }
+
+        @keyframes blobMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, 50px) scale(1.1); }
+            50% { transform: translate(0, 100px) scale(1); }
+            75% { transform: translate(-50px, 50px) scale(0.9); }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-20px); }
+            60% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--primary);
+            opacity: 0.5;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-dark);
+            border: 1px solid var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles"></div>
+    
+    <!-- Scan Lines Effect -->
+    <div class="scan-lines"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <a href="#" class="logo">ELR</a>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#world">World</a></li>
+            <li><a href="#gameplay">Gameplay</a></li>
+            <li><a href="#weapons">Weapons</a></li>
+            <li><a href="#enemies">Enemies</a></li>
+            <li><a href="#progression">Progression</a></li>
+            <li><a href="#downloads">Downloads</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="overview">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="hero-content">
+            <h1>EXTRACTION LODE RUNNER</h1>
+            <p class="tagline">FIRST MOBILE EXTRACTION-SHOOTER IN 3D VOXEL</p>
+            
+            <div class="formula">
+                <span class="highlight">Escape from Tarkov</span> (hardcore, loot, traders, hideout)<br>
+                + <span class="highlight">Lode Runner</span> (platforming, digging)<br>
+                + <span class="highlight">3D Voxel Physics</span> (destruction, visual depth)<br>
+                + <span class="highlight">Mobile-first</span> (touch controls, 5-15 min raids)<br>
+                = <span class="accent">💥 MARKET EXPLOSION</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">5-15</span>
+                    <span class="stat-label">Min Raids</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">6</span>
+                    <span class="stat-label">Endings</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Hours Content</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">∞</span>
+                    <span class="stat-label">Replayability</span>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <a href="#gameplay" class="btn btn-primary">Explore Gameplay</a>
+                <a href="#downloads" class="btn btn-secondary">Download GDD</a>
+            </div>
+        </div>
+        
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+        </div>
+    </section>
+
+    <!-- World Section -->
+    <section id="world">
+        <div class="container">
+            <div class="section-header">
+                <h2>WORLD & STORY</h2>
+                <p>Planet ICARUS-7 — A mining colony world that went silent. Now you must survive, unite survivors, and escape.</p>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="planet">Planet</button>
+                    <button class="tab-btn" data-tab="factions">Factions</button>
+                    <button class="tab-btn" data-tab="story">Story Arc</button>
+                </div>
+
+                <div class="tab-content active" id="planet">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🌍 Classification</h4>
+                            <p>Mining Colony World IC-7<br>Super-Earth (1.4G gravity)<br>Helios Binary System</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>📅 The Blackout</h4>
+                            <p>Year 2234 — All communication ceased<br>No distress signal. No warning.<br>Just... silence.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⚠️ The Truth</h4>
+                            <p>Project ALCHEMIST breached alien chamber<br>Activated the Hearth<br>Awakened planetary defenses</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🌡️ Environment</h4>
+                            <p>68% arid wasteland<br>Extreme temp swings (-15°C to 45°C)<br>32-hour days, 428-day year</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="factions">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>👥 THE STRANDED</h4>
+                            <p><strong>Player Faction</strong><br>~3,850 survivors<br>Miners, engineers, scientists, civilians</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⚔️ TASK FORCE PROMETHEUS</h4>
+                            <p><strong>Enemy Faction</strong><br>~1,500 elite troops<br>Mission: Eliminate witnesses</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>👾 CHILDREN OF THE HEARTH</h4>
+                            <p><strong>Indigenous Life</strong><br>Biological machines<br>Planet's "immune system"</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>💰 THE TRADERS</h4>
+                            <p><strong>Neutral Faction</strong><br>~150 people<br>Mobile base, profit-driven</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="story">
+                    <div class="info-card mb-2">
+                        <h4>🎯 ACT I: AWAKENING (0-10 hours)</h4>
+                        <p>Wake from cryo-stasis 18 months after Blackout. Small outpost, 12 survivors, minimal resources. Survive first special forces assault.</p>
+                    </div>
+                    <div class="info-card mb-2">
+                        <h4>🔥 ACT II: ASCENT (10-30 hours)</h4>
+                        <p>Build strength to repair The Tether and call evacuation. Three-front war: Special Forces vs Fauna vs Survivors.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🚀 ACT III: EXTRACTION (30-50 hours)</h4>
+                        <p>72-hour countdown. Evacuation ship arrives. Three-way final battle. Multiple endings based on choices.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gameplay Section -->
+    <section id="gameplay" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>CORE GAMEPLAY</h2>
+                <p>Hardcore extraction shooter meets voxel platforming. Short raids, permanent progression, high stakes.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>EXTRACTION LOOP</h3>
+                    <p>Hideout → Raid → Extract → Progress. Death = lose everything brought + found.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⛏️</div>
+                    <h3>VOXEL DESTRUCTION</h3>
+                    <p>Everything breaks. Dig tunnels, destroy cover, collapse structures. Physics-enabled debris.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💊</div>
+                    <h3>BODY DAMAGE</h3>
+                    <p>Simplified Tarkov system. Head, torso, arms, legs — each can be damaged, broken, healed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <h3>WEIGHT SYSTEM</h3>
+                    <p>0-70%: Normal. 70-100%: Penalties. 100%+: Over-encumbered, no sprint.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <h3>HIDEOUT PROGRESSION</h3>
+                    <p>Build modules: storage, production, training, special. Upgrade from ruin to fortress.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3>TRADERS</h3>
+                    <p>4 unique traders with loyalty levels. Better prices, exclusive items, signature gear.</p>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h3 class="text-center" style="font-family: 'Orbitron', sans-serif; color: var(--primary); margin-bottom: 2rem;">SESSION STRUCTURE</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Element</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="highlight">Raid Length</span></td>
+                            <td>5-15 minutes (mobile-friendly)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">Extraction Success</span></td>
+                            <td>40-60% (varies by skill)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">Death Penalty</span></td>
+                            <td>Lose ALL items (brought + found)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">Progression</span></td>
+                            <td>Persists between raids</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">Offline Progress</span></td>
+                            <td>Crafting continues while away</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weapons Section -->
+    <section id="weapons">
+        <div class="container">
+            <div class="section-header">
+                <h2>WEAPONS & GADGETS</h2>
+                <p>From pickaxes to black hole launchers. Core gadgets define your playstyle.</p>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="melee">Melee</button>
+                    <button class="tab-btn" data-tab="ranged">Ranged</button>
+                    <button class="tab-btn" data-tab="gadgets">Gadgets</button>
+                    <button class="tab-btn" data-tab="special">Special</button>
+                </div>
+
+                <div class="tab-content active" id="melee">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Weapon</th>
+                                <th>Damage</th>
+                                <th>Speed</th>
+                                <th>Special</th>
+                                <th>Tier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Pickaxe</td><td>35</td><td>Slow</td><td>+50% vs terrain, dig</td><td class="muted">Starter</td></tr>
+                            <tr><td>Combat Knife</td><td>25</td><td>Fast</td><td>+30% backstab, silent</td><td class="muted">Common</td></tr>
+                            <tr><td>Crowbar</td><td>40</td><td>Slow</td><td>+25% vs armored, pry</td><td>Uncommon</td></tr>
+                            <tr><td>Energy Blade</td><td>55</td><td>Medium</td><td>Cuts through armor</td><td>Rare</td></tr>
+                            <tr><td>Quantum Cleaver</td><td>70</td><td>Slow</td><td>Phase through walls</td><td class="highlight">Legendary</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-content" id="ranged">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Weapons</th>
+                                <th>Unlock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="highlight">Pistols</span></td><td>Slug, Magnum, Plasma, Nanite</td><td>Level 1</td></tr>
+                            <tr><td><span class="highlight">SMGs</span></td><td>Viper-7, Vector, etc.</td><td>Level 3</td></tr>
+                            <tr><td><span class="highlight">Shotguns</span></td><td>Breacher, Combat, etc.</td><td>Level 5</td></tr>
+                            <tr><td><span class="highlight">Assault Rifles</span></td><td>Hammer AR-15, Pulse, etc.</td><td>Level 8</td></tr>
+                            <tr><td><span class="highlight">DMRs</span></td><td>Rail Rifle, etc.</td><td>Level 12</td></tr>
+                            <tr><td><span class="highlight">Heavy Weapons</span></td><td>Minigun, Gatling Laser</td><td>Level 18</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-content" id="gadgets">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🔫 Shot</h4>
+                            <p>Shotgun blast attachment<br><span class="muted">Cooldown: 15s | Damage: 60</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>💣 Mine</h4>
+                            <p>Proximity explosive trap<br><span class="muted">Radius: 2.5m | Damage: 120</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🪂 Parachute</h4>
+                            <p>Slow fall, prevent damage<br><span class="muted">Auto when falling >5s</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🦘 Jump Pack</h4>
+                            <p>Vertical boost, 3 charges<br><span class="muted">Height: 8m/15m | Recharge: 8s</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⬆️ Bounce Platform</h4>
+                            <p>Deployable jump pad<br><span class="muted">Height: 10m | 5 uses</span></p>
+                        </div>
+                        <div class="info-card">
+                            <h4>➡️ Side Platform</h4>
+                            <p>Horizontal boost pad<br><span class="muted">Distance: 12m | 5 uses</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="special">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🌑 Void Cannon</h4>
+                            <p class="highlight">Legendary</p>
+                            <p>Black hole projectile</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⚡ Disintegrator</h4>
+                            <p class="highlight">Legendary</p>
+                            <p>Continuous beam, turns loot to ash</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⏱️ Temporal Stasis</h4>
+                            <p class="highlight">Legendary</p>
+                            <p>Freezes time in 5m sphere</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🌀 Singularity Launcher</h4>
+                            <p class="highlight">Legendary</p>
+                            <p>Mini black hole</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enemies Section -->
+    <section id="enemies" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>ENEMIES</h2>
+                <p>Elite special forces, indigenous alien fauna, and terrifying bosses. Each requires different tactics.</p>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="specops">Special Forces</button>
+                    <button class="tab-btn" data-tab="fauna">Fauna</button>
+                    <button class="tab-btn" data-tab="bosses">Bosses</button>
+                </div>
+
+                <div class="tab-content active" id="specops">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>Scout Class <span class="difficulty">⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 80<br><strong>Weapons:</strong> SMG, Pistol, Flashbang<br><strong>AI:</strong> Patrols, flanks, flees when damaged</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Assault Class <span class="difficulty">⭐⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 120<br><strong>Weapons:</strong> AR, Shotgun, Frag<br><strong>AI:</strong> Standard patrol, advances under cover</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Sniper Class <span class="difficulty">⭐⭐⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 70<br><strong>Weapons:</strong> Rail Rifle, Silenced Pistol<br><strong>AI:</strong> Elevated positions, withdraws</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Heavy Class <span class="difficulty">⭐⭐⭐⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 250 + armor<br><strong>Weapons:</strong> Minigun, Revolver, Mines<br><strong>AI:</strong> Slow advance, suppresses areas</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Medic Class <span class="difficulty">⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 100<br><strong>Weapons:</strong> PDW, Tranq Pistol<br><strong>AI:</strong> Stays behind, prioritizes healing</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Engineer Class <span class="difficulty">⭐⭐⭐</span></h4>
+                            <p><strong>HP:</strong> 110<br><strong>Weapons:</strong> Shotgun, EMP Pistol, Turret<br><strong>AI:</strong> Creates defensive positions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="fauna">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>Crag Wolf <span class="difficulty">⭐⭐</span></h4>
+                            <p>Pack hunter (3-6), six-legged crystalline<br><strong>HP:</strong> 60 | Pounce, Howl</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Magma Turtle <span class="difficulty">⭐⭐⭐</span></h4>
+                            <p>Territorial, obsidian shell<br><strong>HP:</strong> 180 (shell: 400) | Charge, Magma Vent</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Burrow Worm <span class="difficulty">⭐⭐⭐⭐</span></h4>
+                            <p>4m ambush predator, tunnels<br><strong>HP:</strong> 120 | Swallow, Acid Spit</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Shard Hawk <span class="difficulty">⭐⭐</span></h4>
+                            <p>Flying, crystalline wings<br><strong>HP:</strong> 40 | Dive Bomb, Flashbang</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Cave Wyvern <span class="difficulty">⭐⭐⭐⭐</span></h4>
+                            <p>Bat-winged, bio-luminescent<br><strong>HP:</strong> 200 | Sonic Screech, Venom</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>Hive Guardian <span class="difficulty">⭐⭐⭐⭐⭐</span></h4>
+                            <p>3m tall insectoid<br><strong>HP:</strong> 300 | Impale, Acid, Regen</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="bosses">
+                    <div class="info-card mb-2">
+                        <h4>Mid-Game: OPERATIVE SPECTER <span class="difficulty">⭐⭐⭐⭐⭐⭐</span></h4>
+                        <p><strong>Location:</strong> Zone 3 Extraction Point<br>
+                        <strong>HP:</strong> 500 + 200 shield<br>
+                        <strong>Unique Mechanics:</strong> Phase Shift (teleport + decoy), Thermal Vision, Drone Swarm, Adaptive Armor<br>
+                        <strong>Phases:</strong> Aggressive SMG + flashbangs → Defensive charge rifle + turrets<br>
+                        <strong>Rewards:</strong> Stealth Cloak (legendary), Experimental Tech Cache</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Late-Game: THE NEXUS HIVE <span class="difficulty">⭐⭐⭐⭐⭐⭐⭐</span></h4>
+                        <p><strong>Location:</strong> Zone 4 Deep Caverns<br>
+                        <strong>HP:</strong> 800 (distributed across 3 nodes)<br>
+                        <strong>Unique Mechanics:</strong> Tri-Network (damage all 3 nodes within 30s), Spawn Waves, Pheromone Cloud, Ground Collapse, Absorption<br>
+                        <strong>Strategy:</strong> Split damage across nodes, manage spawns, coordinate timing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progression Section -->
+    <section id="progression">
+        <div class="container">
+            <div class="section-header">
+                <h2>PROGRESSION</h2>
+                <p>Build your hideout, grind trader loyalty, craft gear, unlock zones. 50-80 hours to max level.</p>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="hideout">Hideout</button>
+                    <button class="tab-btn" data-tab="traders">Traders</button>
+                    <button class="tab-btn" data-tab="crafting">Crafting</button>
+                </div>
+
+                <div class="tab-content active" id="hideout">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>📦 Storage Modules</h4>
+                            <p>Stash Expansion (10×8 → 20×16)<br>Ammo Box, Weapon Rack<br>Secure Safe (insurance)</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>⚙️ Production Modules</h4>
+                            <p>Workbench (weapons, mods)<br>Medbay (meds, auto-heal)<br>Hydroponics (food, ingredients)</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🏋️ Training Modules</h4>
+                            <p>Firing Range (+weapon XP)<br>Gym (stamina bonus)<br>Simulator (practice raids)</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🌟 Special Modules</h4>
+                            <p>Radio Tower (intel)<br>Trading Post (better prices)<br>Evacuation Prep (endgame)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="traders">
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <h4>🔫 Viktor (Weapons) 🇵🇱</h4>
+                            <p>Gruff Polish mechanic, ex-military<br><strong>Specialty:</strong> Weapons, ammo, mods<br><strong>Signature:</strong> "Viktor's Hammer" assault rifle</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>💊 Dr. Voss (Medical) 🇩🇪</h4>
+                            <p>Clinical German medic<br><strong>Specialty:</strong> Meds, stims, augmentations<br><strong>Signature:</strong> "Voss Formula" permanent regen</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🎭 Snake Chen (Intel)</h4>
+                            <p>Paranoid information broker<br><strong>Specialty:</strong> Intel, keys, maps, rare loot<br><strong>Signature:</strong> "Snake's Key" opens any door</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🍛 Mama Duchamp (Supplies)</h4>
+                            <p>Warm Creole barter queen<br><strong>Specialty:</strong> Food, water, materials<br><strong>Signature:</strong> "Mama's Gumbo" stamina boost</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="crafting">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Examples</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="highlight">Consumables</span></td><td>Bandages, Medkits, Stims, Food</td><td>2-5 min</td></tr>
+                            <tr><td><span class="highlight">Ammo</span></td><td>Standard, Specialty, Energy Cells</td><td>1-3 min</td></tr>
+                            <tr><td><span class="highlight">Weapon Mods</span></td><td>Scopes, Suppressors, Mags, Lasers</td><td>5-15 min</td></tr>
+                            <tr><td><span class="highlight">Gadgets</span></td><td>Grenades, Mines, Utility Items</td><td>3-10 min</td></tr>
+                            <tr><td><span class="highlight">Base Upgrades</span></td><td>Modules, Generators, Defense</td><td>10-20 min</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="muted text-center mt-2">Offline Progress: Crafting continues while away</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Downloads Section -->
+    <section id="downloads" style="background: var(--bg-medium);">
+        <div class="container">
+            <div class="section-header">
+                <h2>DOWNLOADS</h2>
+                <p>Get the complete GDD, concept art, and development assets. Password required for access.</p>
+            </div>
+
+            <div class="downloads-grid">
+                <div class="download-card" onclick="openModal('gdd')">
+                    <div class="download-icon">📄</div>
+                    <h3>Complete GDD v1.0</h3>
+                    <p>Full Game Design Document with all sections</p>
+                    <div class="file-size">MD | ~33 KB</div>
+                    <span class="btn btn-primary">Download</span>
+                </div>
+
+                <div class="download-card" onclick="openModal('research')">
+                    <div class="download-icon">🔬</div>
+                    <h3>Technical Research</h3>
+                    <p>Stack decisions, performance targets, implementation roadmap</p>
+                    <div class="file-size">MD | ~15 KB</div>
+                    <span class="btn btn-primary">Download</span>
+                </div>
+
+                <div class="download-card" onclick="openModal('concept')">
+                    <div class="download-icon">💡</div>
+                    <h3>Game Concept</h3>
+                    <p>Initial concept document and core mechanics overview</p>
+                    <div class="file-size">MD | ~8 KB</div>
+                    <span class="btn btn-primary">Download</span>
+                </div>
+
+                <div class="download-card" onclick="alert('Coming soon!')">
+                    <div class="download-icon">🎨</div>
+                    <h3>Art Assets</h3>
+                    <p>Concept art, mockups, visual references</p>
+                    <div class="file-size">ZIP | Coming Soon</div>
+                    <span class="btn btn-secondary" style="cursor: not-allowed;">Coming Soon</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Password Modal -->
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <h3>🔒 Password Required</h3>
+            <p class="muted mb-2">Enter password to download file</p>
+            <input type="password" id="passwordInput" placeholder="PASSWORD" autocomplete="off">
+            <p class="error-message" id="errorMsg">Incorrect password</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="checkPassword()">Download</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>EXTRACTION LODE RUNNER — Game Design Document</p>
+        <p class="version">Version 1.0 | March 2, 2026</p>
+        <p class="muted mt-2">Created by Roman Morozov + Kryuk AI Assistant</p>
+    </footer>
+
+    <script>
+        // Particle System
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Navigation Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenu = document.getElementById('mobileMenu');
+        const navLinks = document.getElementById('navLinks');
+        mobileMenu.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Tab System
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabGroup = btn.parentElement;
+                const tabId = btn.dataset.tab;
+                
+                // Find parent tab container
+                let container = tabGroup.parentElement;
+                
+                // Update buttons
+                container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update content
+                container.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Password Modal
+        let currentDownload = null;
+        const correctPassword = 'xtldrnr';
+        
+        const files = {
+            'gdd': {
+                name: 'EXTRACTION_LODE_RUNNER_GDD.md',
+                path: 'downloads/EXTRACTION_LODE_RUNNER_GDD.md'
+            },
+            'research': {
+                name: 'EXTRACTION_LODE_RUNNER_RESEARCH.md',
+                path: 'downloads/EXTRACTION_LODE_RUNNER_RESEARCH.md'
+            },
+            'concept': {
+                name: 'EXTRACTION_LODE_RUNNER_CONCEPT.md',
+                path: 'downloads/EXTRACTION_LODE_RUNNER_CONCEPT.md'
+            }
+        };
+
+        function openModal(downloadId) {
+            currentDownload = downloadId;
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('passwordInput').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            currentDownload = null;
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === correctPassword) {
+                // In real implementation, this would trigger file download
+                alert(`✅ Password accepted!\n\nIn production, this would download:\n${files[currentDownload].name}\n\nFor now, the files are in the GitHub repository.`);
+                closeModal();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        // Enter key support for password
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('passwordModal').addEventListener('click', (e) => {
+            if (e.target.id === 'passwordModal') {
+                closeModal();
+            }
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    navLinks.classList.remove('active');
+                }
+            });
+        });
+
+        // Animate stats on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.stat-item, .feature-card, .info-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
